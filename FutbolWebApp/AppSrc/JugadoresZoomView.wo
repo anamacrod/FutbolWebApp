@@ -69,5 +69,34 @@ Object oJugadoresZoomView is a cWebView
         
        //
     End_Object
+    
+    //Srint 3 mejora visual.
+    
+        Procedure OnNavigateForward tWebNavigateData NavigateData Handle hoInvokingView Handle hoInvokingObject
+        Boolean bHayJugador
+        String sNombre sApellido sNombreCompleto
+
+        Forward Send OnNavigateForward NavigateData hoInvokingView hoInvokingObject
+
+        If (NavigateData.bNewRecord) Begin
+            Send SetHeaderCaption "Nuevo jugador"
+            Send SetBreadCrumbCaption "Nuevo jugador"
+            Procedure_Return
+        End
+
+        Get HasRecord of oJugador_DD to bHayJugador
+        If (not(bHayJugador)) Begin
+            Send SetHeaderCaption "Ficha de jugador"
+            Send SetBreadCrumbCaption "Ficha de jugador"
+            Procedure_Return
+        End
+
+        Get Field_Current_Value of oJugador_DD Field jugador.Nombre to sNombre
+        Get Field_Current_Value of oJugador_DD Field jugador.Apellido to sApellido
+        Move (Trim(sNombre + " " + sApellido)) to sNombreCompleto
+
+        Send SetHeaderCaption ("Jugador · " + sNombreCompleto)
+        Send SetBreadCrumbCaption sNombreCompleto
+    End_Procedure
 
 End_Object
