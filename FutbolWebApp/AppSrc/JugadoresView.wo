@@ -7,7 +7,7 @@ Use cjugadorDataDictionary.dd
 
 Object oJugadoresView is a cWebView
     Set piWidth to 700
-    Set psCaption to "JugadoresView"
+    Set psCaption to "Jugadores" //Sprint 3
     Set peLayoutType to ltGrid
     Set piColumnCount to 2
     Set piRowCount to 1
