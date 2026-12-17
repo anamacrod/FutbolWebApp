@@ -3,6 +3,7 @@ Use cWebPanel.pkg
 Use cWebForm.pkg 
 Use cWebGrid.pkg
 Use cWebColumn.pkg
+Use cWebColumnCombo.pkg
 Use centrenadorDataDictionary.dd
 
 Object oEntrenadoresView is a cWebView
@@ -37,7 +38,7 @@ Object oEntrenadoresView is a cWebView
             Set psCaption to "Apellido"
         End_Object
         
-        Object oWebColumn4 is a cWebColumn
+        Object oWebColumn4 is a cWebColumnCombo
             Entry_Item entrenador.Nacionalidad
             Set psCaption to "Nacionalidad"
         End_Object

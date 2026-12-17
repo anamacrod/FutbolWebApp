@@ -34,9 +34,11 @@ Object oWebApp is a cWebApp
     Use PosicionView.wo
     Use EntrenadoresZoomView.wo
     Use EquipoZoomView.wo
+    Use SelectJugadorPosicion.wo
     Use JugadoresZoomView.wo
     Use LigaZoomView.wo
     Use PosicionZoomView.wo
+    Use SelectJugadorPosicion.wo
 
     Procedure HideHeader
         WebSet pbRender of oHeaderPanel to False
@@ -173,6 +175,17 @@ Object oWebApp is a cWebApp
                         Set psCaption to "Ficha Posición"
                         
                         WebRegisterPath ntNavigateBegin oPosicionZoomView
+
+                        Procedure OnClick
+                            Forward Send OnClick
+                                Send NavigatePath
+                        End_Procedure
+                    End_Object
+
+                    Object oSelectJugadorPosicionItem1 is a cWebMenuItem
+                        Set psCaption to "SelectJugadorPosicion"
+
+                        WebRegisterPath ntNavigateBegin oSelectJugadorPosicion
 
                         Procedure OnClick
                             Forward Send OnClick

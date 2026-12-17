@@ -1,0 +1,63 @@
+Use cWebList.pkg
+Use cWebColumn.pkg
+Use cSQLExecutor.pkg
+
+Object oSQLPosicionesSprint5 is a cSQLExecutor
+    Set psConnectionId to "ConexionFutbol"
+End_Object
+
+Class cListaPosicionesJugador is a cWebList
+
+    Procedure Construct_Object
+        Forward Send Construct_Object
+
+        Property Boolean pbSoloAsignadas False
+
+        { WebProperty=Server }
+        Property Integer piJugadorID 0
+
+        Set pbDataAware to False
+        Set peDbGridType to gtManual
+        Set pbFillHeight to False
+        Set piHeight to 200
+
+        Object oColumnaPosicion is a cWebColumn
+            Set psCaption to "Posición"
+        End_Object
+    End_Procedure
+
+    Procedure OnManualLoadData tWebRow[] ByRef aFilas String ByRef sFilaActual ;
+        tWebGroupConfig[] ByRef aGrupos tWebGroupHeader[] ByRef aCabeceras
+
+        Boolean bSoloAsignadas
+        Integer iJugadorID iFila
+        String sSQL
+        String[][] aDatos
+        tWebRow[] aVacias
+
+        Move aVacias to aFilas
+        Move "" to sFilaActual
+        Get pbSoloAsignadas to bSoloAsignadas
+
+        If (bSoloAsignadas) Begin
+            WebGet piJugadorID to iJugadorID
+            If (iJugadorID <= 0) Procedure_Return
+
+            Move ("SELECT p.ID, p.Nombre FROM posicion p " + ;
+                  "INNER JOIN jugadorposicion jp ON jp.PosicionID = p.ID " + ;
+                  "WHERE jp.JugadorID = " + String(iJugadorID) + ;
+                  " ORDER BY p.Nombre, p.ID") to sSQL
+        End
+        Else Begin
+            Move "SELECT ID, Nombre FROM posicion ORDER BY Nombre, ID" to sSQL
+        End
+
+        Get SQLExecDirect of oSQLPosicionesSprint5 sSQL to aDatos
+
+        For iFila from 0 to (SizeOfArray(aDatos) - 1)
+            Move aDatos[iFila][0] to aFilas[iFila].sRowID
+            Move aDatos[iFila][1] to aFilas[iFila].aCells[0].sValue
+        Loop
+    End_Procedure
+
+End_Class

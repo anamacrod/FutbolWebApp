@@ -2,6 +2,8 @@
 Use cWebPanel.pkg
 Use cWebForm.pkg
 Use cWebButton.pkg
+Use cWebCombo.pkg
+Use cSQLExecutor.pkg
 Use centrenadorDataDictionary.dd
 
 Object oEntrenadoresZoomView is a cWebView
@@ -16,6 +18,10 @@ Object oEntrenadoresZoomView is a cWebView
     
     Set Main_DD to oEntrenador_DD
     Set Server to oEntrenador_DD
+    
+    Object oSQLDespedirEntrenador is a cSQLExecutor
+        Set psConnectionId to "ConexionFutbol"
+    End_Object
 
     // Panel principal con los campos de entrada
     Object oWebMainPanel is a cWebPanel
@@ -42,9 +48,9 @@ Object oEntrenadoresZoomView is a cWebView
             Set piColumnSpan to 12
         End_Object
 
-        Object oNacionalidadForm is a cWebForm
+        Object oNacionalidadForm is a cWebCombo
             Entry_Item entrenador.Nacionalidad
-            Set psCaption to "Nacionalidad:"
+            Set psLabel to "Nacionalidad:"
             Set piColumnSpan to 12
         End_Object
 
@@ -52,6 +58,39 @@ Object oEntrenadoresZoomView is a cWebView
             Entry_Item entrenador.EquipoID
             Set psCaption to "ID Equipo:"
             Set piColumnSpan to 4
+        End_Object
+        
+        Object oDespedirEntrenador is a cWebButton
+            Set psCaption to "Despedir"
+            Set piColumnSpan to 4
+
+            Procedure OnClick
+                Boolean bHayEntrenador bCambios
+                Integer iEntrenadorID iEquipoID
+                RowID riEntrenador
+
+                Get HasRecord of oEntrenador_DD to bHayEntrenador
+                If (not(bHayEntrenador)) Procedure_Return
+
+                Get Should_Save of oEntrenador_DD to bCambios
+                If (bCambios) Begin
+                    Send UserError "Guarda o cancela los cambios de la ficha antes de despedir al entrenador."
+                    Procedure_Return
+                End
+
+                Get Field_Current_Value of oEntrenador_DD Field entrenador.ID to iEntrenadorID
+                Get Field_Current_Value of oEntrenador_DD Field entrenador.EquipoID to iEquipoID
+                If (iEquipoID = 0) Procedure_Return
+
+                Get CurrentRowId of oEntrenador_DD to riEntrenador
+                Send SQLExecDirect of oSQLDespedirEntrenador ;
+                    ("UPDATE entrenador SET EquipoID = NULL WHERE ID = " + ;
+                    String(iEntrenadorID) + " AND EquipoID = " + String(iEquipoID))
+
+                If (FindByRowId(entrenador.File_Number, riEntrenador)) Begin
+                    Send Request_Assign of oEntrenador_DD
+                End
+            End_Procedure
         End_Object
     End_Object
 

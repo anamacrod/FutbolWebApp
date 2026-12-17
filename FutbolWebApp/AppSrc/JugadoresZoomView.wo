@@ -2,7 +2,9 @@
 Use cWebPanel.pkg
 Use cWebForm.pkg
 Use cWebButton.pkg
+Use cWebCombo.pkg
 Use cjugadorDataDictionary.dd
+Use ListaPosicionesJugador.pkg
 
 Object oJugadoresZoomView is a cWebView
     Set piWidth to 600
@@ -43,9 +45,9 @@ Object oJugadoresZoomView is a cWebView
             Set piColumnSpan to 12
         End_Object
 
-        Object oNacionalidadForm is a cWebForm
+        Object oNacionalidadForm is a cWebCombo
             Entry_Item jugador.Nacionalidad
-            Set psCaption to "Nacionalidad:"
+            Set psLabel to "Nacionalidad:"
             Set piColumnSpan to 12
         End_Object
 
@@ -53,6 +55,47 @@ Object oJugadoresZoomView is a cWebView
             Entry_Item jugador.EquipoID
             Set psCaption to "ID Equipo:"
             Set piColumnSpan to 4
+        End_Object
+        
+        //Sprint 5: botón que abre el editor del jugador actual. 
+        
+        Object oEditarPosiciones is a cWebButton
+            Set psCaption to "Editar posiciones"
+            Set piColumnSpan to 12
+
+            WebRegisterPath ntNavigateForwardCustom oSelectJugadorPosicion
+
+            Procedure OnClick
+                Boolean bHayJugador
+
+                Get HasRecord of oJugador_DD to bHayJugador
+                If (not(bHayJugador)) Begin
+                    Send UserError "Guarda el jugador antes de asignarle posiciones."
+                    Procedure_Return
+                End
+
+                Send NavigatePath
+            End_Procedure
+
+            Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
+                Integer iJugadorID
+
+                Get Field_Current_Value of oJugador_DD Field jugador.ID to iJugadorID
+                Get NamedValueAdd NavigateData.NamedValues "JugadorID" (String(iJugadorID)) to NavigateData.NamedValues
+            End_Procedure
+
+            Procedure OnNavigateBack Handle hoCallback tWebNavigateData NavigateData
+                Forward Send OnNavigateBack hoCallback NavigateData
+                Send CargarPosicionesSprint5 of oJugadoresZoomView
+            End_Procedure
+        End_Object
+
+        Object oListaPosicionesDelJugador is a cListaPosicionesJugador
+            Set piColumnSpan to 12
+            Set pbSoloAsignadas to True
+            Set pbShowHeader to True
+
+            Set psCaption of oColumnaPosicion to "Posiciones de este jugador"
         End_Object
         
         //Sprint 2:Undefined · Ver el catálogo de posiciones desde un jugador
@@ -72,11 +115,12 @@ Object oJugadoresZoomView is a cWebView
     
     //Srint 3 mejora visual.
     
-        Procedure OnNavigateForward tWebNavigateData NavigateData Handle hoInvokingView Handle hoInvokingObject
+    Procedure OnNavigateForward tWebNavigateData NavigateData Handle hoInvokingView Handle hoInvokingObject
         Boolean bHayJugador
         String sNombre sApellido sNombreCompleto
 
         Forward Send OnNavigateForward NavigateData hoInvokingView hoInvokingObject
+                Send CargarPosicionesSprint5
 
         If (NavigateData.bNewRecord) Begin
             Send SetHeaderCaption "Nuevo jugador"
@@ -97,6 +141,23 @@ Object oJugadoresZoomView is a cWebView
 
         Send SetHeaderCaption ("Jugador · " + sNombreCompleto)
         Send SetBreadCrumbCaption sNombreCompleto
+   End_Procedure
+        
+        //Sprint 5: cargar posiciones. 
+        
+    Procedure CargarPosicionesSprint5
+        Boolean bHayJugador
+        Integer iJugadorID
+
+        Get HasRecord of oJugador_DD to bHayJugador
+        Move 0 to iJugadorID
+
+        If (bHayJugador) Begin
+            Get Field_Current_Value of oJugador_DD Field jugador.ID to iJugadorID
+        End
+
+        WebSet piJugadorID of oListaPosicionesDelJugador to iJugadorID
+        Send GridRefresh of oListaPosicionesDelJugador
     End_Procedure
 
 End_Object

@@ -4,6 +4,11 @@ Open jugador
 Open jugadorposicion
 Open equipo
 
+Object oNacionalidadJugadorVT is a CodeValidationTable
+    Set Type_Value to "NACION"
+    Set Allow_Blank_State to True
+End_Object
+
 Class cjugadorDataDictionary is a DataDictionary
     
     Procedure Construct_Object
@@ -13,6 +18,16 @@ Class cjugadorDataDictionary is a DataDictionary
         Set Add_Server_File to equipo.File_Number
 
         Set Add_Client_File to jugadorposicion.File_Number
+        
+        Set Protect_Key_State to True
+        Set Key_Field_State Field jugador.ID to True
+        Set Field_Option Field jugador.Nombre DD_REQUIRED to True
+        Set Field_Option Field jugador.Apellido DD_REQUIRED to True
+        Set Field_Option Field jugador.Nombre DD_COMMIT to True
+        Set Field_Option Field jugador.Apellido DD_COMMIT to True
+        Set ParentNullAllowed equipo.File_Number to True
+        
+        Set Field_Value_Table Field jugador.Nacionalidad to oNacionalidadJugadorVT
 
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
