@@ -1,4 +1,15 @@
-Use cWebResourceManager.pkg
+﻿Use cWebResourceManager.pkg
 
 Object oWebResourceManager is a cWebResourceManager
+    
+        Procedure End_Construct_Object
+            String sData
+
+            Forward Send End_Construct_Object
+            Get psDataPath of (phoWorkspace(ghoApplication)) to sData
+
+            Send RegisterUploadFolder (sData + "\blanco")
+            Send RegisterUploadFolder (sData + "\negro")
+        End_Procedure
+        
 End_Object

@@ -96,6 +96,18 @@ Object oDashboard is a cWebView
                 Send NavigatePath
             End_Procedure
         End_Object
+        
+        Object oSubirPDFTile is a cWebButton
+            Set psCaption to "Subir PDF"
+            Set piColumnSpan to 4
+            Set psCSSClass to "DashboardTile"
+
+            WebRegisterPath ntNavigateForward oSubirFiles
+
+            Procedure OnClick
+                Send NavigatePath
+            End_Procedure
+        End_Object
 
     End_Object
 

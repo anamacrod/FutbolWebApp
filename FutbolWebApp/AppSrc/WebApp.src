@@ -26,6 +26,7 @@ Object oWebApp is a cWebApp
     Use SessionManager.wo
     Use Login.wo
     Use WebResourceManager.wo
+    Use SubirFiles.wo
     Use Dashboard.wo
     Use EntrenadoresView.wo
     Use JugadoresView.wo

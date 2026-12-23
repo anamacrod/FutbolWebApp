@@ -1,52 +1,173 @@
 ﻿Use cWebView.pkg
-Use cWebPanel.pkg
-Use cWebForm.pkg 
+Use cWebForm.pkg
+Use cWebButton.pkg
 Use cWebGrid.pkg
 Use cWebColumn.pkg
 Use cWebColumnCombo.pkg
 Use centrenadorDataDictionary.dd
+Use cequipoDataDictionary.dd
+Use cligaDataDictionary.dd
 
 Object oEntrenadoresView is a cWebView
     Set piWidth to 700
-    Set psCaption to "EntrenadoresView"
-    Set peLayoutType to ltGrid
+    Set psCaption to "Entrenadores"
+    Set peLayoutType to ltFlow
     Set piColumnCount to 2
-    Set piRowCount to 1
-    
-    Object oEntrenador_DD is a centrenadorDataDictionary
+
+    { WebProperty=Server }
+    Property String psFiltroNacionalidad ""
+
+    { WebProperty=Server }
+    Property String psFiltroEquipo ""
+
+    { WebProperty=Server }
+    Property String psFiltroLiga ""
+
+    Object oLiga_DD is a cligaDataDictionary
+
+        Procedure OnConstrain
+            String sLiga
+
+            Forward Send OnConstrain
+            WebGet psFiltroLiga of oEntrenadoresView to sLiga
+
+            If (sLiga <> "") Begin
+                Constrain liga.Nombre eq sLiga
+            End
+        End_Procedure
+
     End_Object
-    
+
+    Object oEquipo_DD is a cequipoDataDictionary
+        Set DDO_Server to oLiga_DD
+
+        Procedure OnConstrain
+            String sEquipo
+
+            Forward Send OnConstrain
+            WebGet psFiltroEquipo of oEntrenadoresView to sEquipo
+
+            If (sEquipo <> "") Begin
+                Constrain equipo.Nombre eq sEquipo
+            End
+        End_Procedure
+
+    End_Object
+
+    Object oEntrenador_DD is a centrenadorDataDictionary
+        Set DDO_Server to oEquipo_DD
+        Set ParentNullAllowed equipo.File_Number to True
+
+        Procedure OnConstrain
+            String sNacionalidad
+
+            Forward Send OnConstrain
+            WebGet psFiltroNacionalidad of oEntrenadoresView to sNacionalidad
+
+            If (sNacionalidad <> "") Begin
+                Constrain entrenador.Nacionalidad eq sNacionalidad
+            End
+        End_Procedure
+
+    End_Object
+
     Set Main_DD to oEntrenador_DD
     Set Server to oEntrenador_DD
 
+    Object oFiltroNacionalidad is a cWebForm
+        Set pbDataAware to False
+        Set psLabel to "Nacionalidad (código)"
+        Set piColumnSpan to 2
+    End_Object
+
+    Object oFiltroEquipo is a cWebForm
+        Set pbDataAware to False
+        Set psLabel to "Nombre del equipo"
+        Set piColumnSpan to 2
+    End_Object
+
+    Object oFiltroLiga is a cWebForm
+        Set pbDataAware to False
+        Set psLabel to "Nombre de la liga"
+        Set piColumnSpan to 2
+    End_Object
+
+    Object oAplicarFiltros is a cWebButton
+        Set psCaption to "Filtrar"
+        Set piColumnIndex to 0
+        Set piColumnSpan to 1
+
+        Procedure OnClick
+            String sNacionalidad sEquipo sLiga
+
+            WebGet psValue of oFiltroNacionalidad to sNacionalidad
+            WebGet psValue of oFiltroEquipo to sEquipo
+            WebGet psValue of oFiltroLiga to sLiga
+
+            WebSet psFiltroNacionalidad of oEntrenadoresView to (Uppercase(Trim(sNacionalidad)))
+            WebSet psFiltroEquipo of oEntrenadoresView to (Trim(sEquipo))
+            WebSet psFiltroLiga of oEntrenadoresView to (Trim(sLiga))
+
+            Send ActualizarListado of oEntrenadoresView
+        End_Procedure
+
+    End_Object
+
+    Object oLimpiarFiltros is a cWebButton
+        Set psCaption to "Limpiar"
+        Set piColumnIndex to 1
+        Set piColumnSpan to 1
+
+        Procedure OnClick
+            WebSet psValue of oFiltroNacionalidad to ""
+            WebSet psValue of oFiltroEquipo to ""
+            WebSet psValue of oFiltroLiga to ""
+
+            WebSet psFiltroNacionalidad of oEntrenadoresView to ""
+            WebSet psFiltroEquipo of oEntrenadoresView to ""
+            WebSet psFiltroLiga of oEntrenadoresView to ""
+
+            Send ActualizarListado of oEntrenadoresView
+        End_Procedure
+
+    End_Object
+
     Object oWebGrid1 is a cWebGrid
         Set Server to oEntrenador_DD
+        Set piColumnIndex to 0
         Set piColumnSpan to 2
-        
+
         Object oWebColumn1 is a cWebColumn
             Entry_Item entrenador.ID
             Set psCaption to "ID"
         End_Object
-        
+
         Object oWebColumn2 is a cWebColumn
             Entry_Item entrenador.Nombre
             Set psCaption to "Nombre"
         End_Object
-        
+
         Object oWebColumn3 is a cWebColumn
             Entry_Item entrenador.Apellido
             Set psCaption to "Apellido"
         End_Object
-        
+
         Object oWebColumn4 is a cWebColumnCombo
             Entry_Item entrenador.Nacionalidad
             Set psCaption to "Nacionalidad"
         End_Object
-        
+
         Object oWebColumn5 is a cWebColumn
             Entry_Item entrenador.EquipoID
             Set psCaption to "EquipoID"
         End_Object
+
     End_Object
-    
+
+    Procedure ActualizarListado
+        Send Rebuild_Constraints of oEntrenador_DD
+        Send Clear of oEntrenador_DD
+        Send RefreshListFromDD of oWebGrid1
+    End_Procedure
+
 End_Object

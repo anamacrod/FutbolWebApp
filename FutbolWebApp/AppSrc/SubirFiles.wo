@@ -1,0 +1,130 @@
+﻿Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebGroup.pkg
+Use cWebFileUploadButton.pkg
+Use cSQLExecutor.pkg
+Use Seq_Chnl.pkg
+
+External_Function Sprint6MoveFile MoveFileW Kernel32.dll ;
+    Address pOrigen Address pDestino Returns Integer
+
+External_Function Sprint6DeleteFile DeleteFileW Kernel32.dll ;
+    Address pArchivo Returns Integer
+
+Object oSQLSubirPDF is a cSQLExecutor
+    Set psConnectionId to "ConexionFutbol"
+End_Object
+
+Class cSubirPDFButton is a cWebFileUploadButton
+
+    Procedure Construct_Object
+        Forward Send Construct_Object
+
+        Property String psCarpetaPDF ""
+
+        Set psAccept to "application/pdf,.pdf"
+        Set pbMultiFile to True
+        Set pbNotifyIndividualFile to True
+    End_Procedure
+
+    Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
+        String sData sCarpeta
+        String[][] aUUID
+
+        If (Lowercase(Right(sFileName, 4)) <> ".pdf") Begin
+            Send ShowInfoBox of ghoWebApp "Selecciona un archivo con extensión .pdf."
+            Function_Return ""
+        End
+
+        Get psCarpetaPDF to sCarpeta
+        Get psDataPath of (phoWorkspace(ghoApplication)) to sData
+        Get SQLExecDirect of oSQLSubirPDF "SELECT UUID()" to aUUID
+
+        If (SizeOfArray(aUUID) = 0) Function_Return ""
+
+        Function_Return (sData + "\" + sCarpeta + "\" + aUUID[0][0] + ".part")
+    End_Function
+
+    Procedure OnFileFinished String sFileName String sLocalPath
+        Integer iCanal iLeer iResultado
+        BigInt iTamano
+        String sCabecera sFinal sDestino
+        WString wsTemporal wsDestino
+
+        Move (sLocalPath + Character(0)) to wsTemporal
+
+        Move (Seq_New_Channel()) to iCanal
+        If (iCanal < 0) Begin
+            Move (Sprint6DeleteFile(AddressOf(wsTemporal))) to iResultado
+            Send ShowInfoBox of ghoWebApp "No se pudo abrir un canal para comprobar el PDF."
+            Procedure_Return
+        End
+
+        Direct_Input channel iCanal ("binary:" + sLocalPath)
+        Get_Channel_Size iCanal to iTamano
+
+        If (iTamano >= 10) Begin
+            Read_Block channel iCanal sCabecera 5
+
+            Move 1024 to iLeer
+            If (iTamano < iLeer) Move iTamano to iLeer
+            Set_Channel_Position iCanal to (iTamano - iLeer)
+            Read_Block channel iCanal sFinal iLeer
+        End
+
+        Close_Input channel iCanal
+        Send Seq_Release_Channel iCanal
+
+        If (sCabecera <> "%PDF-" or Pos("%%EOF", sFinal) = 0) Begin
+            Move (Sprint6DeleteFile(AddressOf(wsTemporal))) to iResultado
+            Send ShowInfoBox of ghoWebApp "Archivo rechazado. No se reconoce el formato PDF."
+            Procedure_Return
+        End
+
+        Move (Left(sLocalPath, Length(sLocalPath) - 5) + ".pdf") to sDestino
+        Move (sDestino + Character(0)) to wsDestino
+        Move (Sprint6MoveFile(AddressOf(wsTemporal), AddressOf(wsDestino))) to iResultado
+
+        If (iResultado = 0) Begin
+            Move (Sprint6DeleteFile(AddressOf(wsTemporal))) to iResultado
+            Send ShowInfoBox of ghoWebApp "Se recibió el PDF, pero no se pudo guardar en su destino."
+        End
+    End_Procedure
+
+End_Class
+
+Object oSubirFiles is a cWebView
+    Set psCaption to "Subir PDF"
+    Set piWidth to 680
+
+    Object oPanelPDF is a cWebPanel
+        Set peLayoutType to ltFlow
+        Set piColumnCount to 12
+
+        Object oGrupoBlanco is a cWebGroup
+            Set psCaption to "Arrastra PDF aquí para guardarlos en blanco"
+            Set piColumnSpan to 12
+            Set piColumnCount to 12
+
+            Object oSubirBlanco is a cSubirPDFButton
+                Set psCaption to "Elegir PDF para blanco"
+                Set psCarpetaPDF to "blanco"
+                Set phoDropZone to oGrupoBlanco
+                Set piColumnSpan to 12
+            End_Object
+        End_Object
+
+        Object oGrupoNegro is a cWebGroup
+            Set psCaption to "Arrastra PDF aquí para guardarlos en negro"
+            Set piColumnSpan to 12
+            Set piColumnCount to 12
+
+            Object oSubirNegro is a cSubirPDFButton
+                Set psCaption to "Elegir PDF para negro"
+                Set psCarpetaPDF to "negro"
+                Set phoDropZone to oGrupoNegro
+                Set piColumnSpan to 12
+            End_Object
+        End_Object
+    End_Object
+End_Object
